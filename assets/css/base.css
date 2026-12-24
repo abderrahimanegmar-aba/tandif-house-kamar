@@ -1,0 +1,36 @@
+@font-face{font-family:Baloo;src:url(../fonts/baloo-bhaijaan-2-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Baloo;src:url(../fonts/baloo-bhaijaan-2-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;src:url(../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+:root{--blue:#1747D1;--deep:#1038AD;--navy:#0B1B4D;--cyan:#19B9D6;--sky:#8FE3F2;--ice:#EAF4FE;--line:#C9DAF2;--edge:#7288B5;--muted:#48588A;--bad:#B3261E;--good:#11714A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1.0625rem/1.65 Plex,system-ui,sans-serif;color:var(--navy);background:#fff}
+h1,h2,h3{font-family:Baloo,Plex,sans-serif;font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}img{max-width:100%;display:block}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;inset-inline-start:-999px}.skip:focus{inset-inline-start:8px;top:8px;background:#fff;padding:8px 14px;z-index:99}
+.demo-bar{background:var(--navy);color:#fff;text-align:center;padding:7px 16px;font-size:.9rem;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 20px;border:2px solid var(--blue);border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;line-height:1.3}
+.btn:hover{background:var(--deep);border-color:var(--deep)}
+.btn.alt{background:#fff;color:var(--blue)}.btn.alt:hover{background:var(--ice)}
+.link{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.step{display:inline-flex;align-items:center;gap:2px;direction:ltr}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:1.35rem;font-weight:600;line-height:1;padding:0}
+.step b{min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+label.f{display:grid;gap:4px;align-content:start;font-weight:600;font-size:.95rem}
+label.f small,.hint{font-weight:400;color:var(--muted);font-size:.9rem}
+label.f input,label.f select,label.f textarea,input[type=search]{width:100%;min-height:48px;padding:9px 13px;border:1.500px solid var(--edge);border-radius:10px;background:#fff;font-weight:400;font-size:1rem}
+[aria-invalid=true]{border-color:var(--bad)!important;border-width:2px!important}
+.err{color:var(--bad);font-weight:600;font-size:.95rem}
+dialog{border:0;color:inherit;padding:0}dialog::backdrop{background:rgb(11 27 77/.55)}
+.toast{position:fixed;inset:auto 0 24px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;z-index:50;visibility:hidden;opacity:0;translate:0 12px;transition:.18s}
+.toast.show{visibility:visible;opacity:1;translate:0}.toast.bad{background:var(--bad)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
