@@ -1,8 +1,10 @@
 import { rpc, demo, signedIn, signIn, signOut, demoSignIn, resetDemo, uploadPhoto } from './api.js';
 import { $, html, swap, num, photo, waLink, toast, parseCsv, parseNum, slugify } from './ui.js';
 
-let D = null, R = null, tab = 'accueil', filter = '', days = 30;
-const owner = () => D.role === 'owner';
+// Each page has its own space: gestion.html is the shop, agence.html is the agency. The database checks the role too.
+const AGENCY = document.documentElement.dataset.space === 'owner', HOME = AGENCY ? 'resultats' : 'accueil';
+let D = null, R = null, tab = HOME, filter = '', days = 30;
+const owner = () => AGENCY && D.role === 'owner';
 const dh = (n) => num(n) + ' DH', day = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 const today = (shift = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(Date.now() + shift * 864e5);
 const prod = (id) => D.products.find((p) => p.id === id), basics = () => D.products.filter((p) => p.kind === 'product');
@@ -15,7 +17,7 @@ const tag = (s) => html`<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>
 const REASONS = { delivery: 'Livraison fournisseur', correction: 'Correction', loss: 'Perte ou casse', order: 'Commande', cancel: 'Commande annulée', return: 'Retour client' };
 const NEEDS = { '': 'Aucun', laundry: 'Lessive (machines)', softener: 'Adoucissant (machines)', dish: 'Vaisselle (fois)', sponge: 'Éponges (pièces)', floor: 'Sols (lavages)', kitchen: 'Cuisine (usages)', bathroom: 'Salle de bain (nettoyages)', bags: 'Sacs poubelle (sacs)', hands: 'Savon mains (pressions)' };
 
-const ERR = { not_allowed: 'Votre session a expiré ou ce compte n’a pas accès.', not_enough_stock: 'Stock insuffisant', bad_transition: 'Cette commande a déjà changé de statut. La liste est à jour maintenant.', return_too_many: 'Le retour dépasse la quantité commandée.', return_too_early: 'La commande doit être livrée ou refusée avant un retour.', empty_pack: 'Ajoutez au moins un produit dans le pack.', nothing_due: 'Aucun produit n’est prévu ce mois-ci. Utilisez « Passer ce mois ».', sub_paused: 'Cet abonnement est en pause.', product_not_found: 'Un produit est masqué ou supprimé.', products_slug_key: 'Un produit porte déjà ce nom et ce format.', bad_details: 'Vérifiez les champs.', 'Invalid login': 'E-mail ou mot de passe incorrect.', check: 'Une valeur n’est pas acceptée. Vérifiez les nombres.' };
+const ERR = { agency_only: 'Ce compte n’a pas accès à l’espace agence. Utilisez le lien de la boutique.', not_allowed: 'Votre session a expiré ou ce compte n’a pas accès.', not_enough_stock: 'Stock insuffisant', bad_transition: 'Cette commande a déjà changé de statut. La liste est à jour maintenant.', return_too_many: 'Le retour dépasse la quantité commandée.', return_too_early: 'La commande doit être livrée ou refusée avant un retour.', empty_pack: 'Ajoutez au moins un produit dans le pack.', nothing_due: 'Aucun produit n’est prévu ce mois-ci. Utilisez « Passer ce mois ».', sub_paused: 'Cet abonnement est en pause.', product_not_found: 'Un produit est masqué ou supprimé.', products_slug_key: 'Un produit porte déjà ce nom et ce format.', bad_details: 'Vérifiez les champs.', 'Invalid login': 'E-mail ou mot de passe incorrect.', check: 'Une valeur n’est pas acceptée. Vérifiez les nombres.' };
 const explain = (e) => { const m = String(e.message || e), k = Object.keys(ERR).find((x) => m.includes(x)); console.error(e); return k ? ERR[k] + (m.includes('not_enough_stock: ') ? ' : ' + m.split('not_enough_stock: ')[1] : '') : 'L’action n’a pas abouti. Vérifiez la connexion et réessayez.'; };
 
 let busy = false;
@@ -28,20 +30,22 @@ async function act(name, args, ok) {
 }
 async function load() {
   D = await rpc('admin_data');
+  if (AGENCY && !owner()) throw new Error('agency_only');
   if (owner()) R = await rpc('owner_report', { p_from: today(1 - days), p_to: today() });
   draw();
 }
 
 // ---- Sign in
 function login(error = '') {
-  swap($('#app'), html`<main class="login"><img src="assets/brand/logo.svg" alt="Tandif House Kamar"><h1>Espace de gestion</h1>
-    ${demo ? html`<p>Version démo : données inventées, gardées dans ce navigateur. Le premier chargement prend quelques secondes.</p><button class="btn" data-demo="client">Entrer comme la boutique</button><button class="btn alt" data-demo="owner">Entrer comme l’agence</button>`
+  swap($('#app'), html`<main class="login"><img src="assets/brand/logo.svg" alt="Tandif House Kamar"><h1>${AGENCY ? 'Espace agence' : 'Espace boutique'}</h1>
+    ${demo ? html`<p>Version démo : données inventées, gardées dans ce navigateur. Le premier chargement prend quelques secondes.</p><button class="btn" data-demo>Entrer</button>`
     : html`<form id="login"><label class="f">E-mail<input name="email" type="email" autocomplete="username" required></label><label class="f">Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>${error ? html`<p class="err" role="alert">${error}</p>` : ''}<button class="btn">Se connecter</button></form>`}</main>`);
 }
 async function enter() {
   swap($('#app'), html`<p class="wait" role="status">Chargement…</p>`);
   try { await load(); } catch (e) {
     const m = explain(e);
+    if (/agency_only/.test(e.message)) { D = null; return login(m); }
     if (/not_allowed/.test(e.message)) { await signOut(); login(m); if (demo) toast(m, true); return; }
     swap($('#app'), html`<p class="wait">${m}<br><button class="btn" data-again>Réessayer</button></p>`);
   }
@@ -53,7 +57,7 @@ function draw() {
   const x = $('.side')?.scrollLeft || 0;
   swap($('#app'), html`${demo ? html`<p class="demo-bar">Démo : données inventées. Rien n’est envoyé.</p>` : ''}<div class="shell"><nav class="side" aria-label="Gestion"><img src="assets/brand/logo-white.svg" alt="Tandif House Kamar">
     ${TABS().map(([id, label, n]) => html`<button data-tab="${id}" data-f="tab-${id}" ${id === tab ? html`aria-current="page"` : ''}>${label}${n ? html`<b>${n}</b>` : ''}</button>`)}
-    <div class="end">${demo ? html`<button data-reset>Remettre la démo à zéro</button>` : ''}<button data-out>${demo ? 'Changer d’espace' : 'Se déconnecter'}</button></div></nav><main class="page">${PAGES[tab]()}</main></div>`);
+    <div class="end">${demo ? html`<button data-reset>Remettre la démo à zéro</button>` : ''}<button data-out>${demo ? 'Quitter' : 'Se déconnecter'}</button></div></nav><main class="page">${PAGES[tab]()}</main></div>`);
   $('.side').scrollLeft = x;
   const on = $('.side [aria-current]'); if (on.offsetLeft < x || on.offsetLeft + on.offsetWidth > x + $('.side').clientWidth) $('.side').scrollLeft = on.offsetLeft - 20;
   if (tab === 'resultats') chart();
@@ -260,10 +264,10 @@ async function runImport(form) {
 // ---- Events
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, id = Number(d.id);
-  if (d.demo) { demoSignIn(d.demo); tab = d.demo === 'owner' ? 'resultats' : 'accueil'; return enter(); }
+  if ('demo' in d) { demoSignIn(AGENCY ? 'owner' : 'client'); return enter(); }
   if ('again' in d) return enter();
   if ('close' in d) return closeBox();
-  if ('out' in d) { await signOut(); D = null; tab = 'accueil'; return login(); }
+  if ('out' in d) { await signOut(); D = null; tab = HOME; return login(); }
   if ('reset' in d) { if (confirm('Effacer vos essais et remettre les données de démo ?')) { resetDemo(); location.reload(); } return; }
   if (d.tab) { tab = d.tab; filter = ''; draw(); return scrollTo(0, 0); }
   if (d.filter !== undefined) { filter = d.filter; return draw(); }
@@ -323,4 +327,4 @@ document.addEventListener('submit', async (e) => {
 });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (D && tab === 'resultats' && $('#chart')) chart(); }, 150); });
 
-if (signedIn()) { if (demo && sessionStorage.getItem('thk.demo.role') === 'owner') tab = 'resultats'; enter(); } else login();
+if (signedIn()) { if (demo) demoSignIn(AGENCY ? 'owner' : 'client'); enter(); } else login();
